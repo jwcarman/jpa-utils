@@ -16,7 +16,7 @@
 
 site_name: jpa-utils
 site_description: Stable paging, UUID v7 entities, and annotation-driven search for Jakarta Persistence and Spring Data JPA.
-site_url: https://jwcarman.github.io/jpa-utils/
+site_url: https://jwcarman.org/jpa-utils/
 repo_url: https://github.com/jwcarman/jpa-utils
 repo_name: jwcarman/jpa-utils
 edit_uri: edit/main/docs/
@@ -86,5 +86,5 @@ nav:
       - Coding Agents: guides/agents.md
       - Migrating to 0.1.0: guides/migrating-to-0.1.md
   - Reference:
-      - API (Javadoc): https://jwcarman.github.io/jpa-utils/api/latest/
+      - API (Javadoc): https://jwcarman.org/jpa-utils/api/latest/
       - Changelog: https://github.com/jwcarman/jpa-utils/blob/main/CHANGELOG.md
