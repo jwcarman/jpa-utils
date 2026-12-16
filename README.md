@@ -15,7 +15,7 @@
 Stable paging, UUID v7 entities, and annotation-driven search for
 [Jakarta Persistence](https://jakarta.ee/specifications/persistence/) and Spring Data JPA.
 
-**📖 Documentation: [jwcarman.github.io/jpa-utils](https://jwcarman.github.io/jpa-utils/) · API reference: [jwcarman.github.io/jpa-utils/api](https://jwcarman.github.io/jpa-utils/api/)**
+**📖 Documentation: [jwcarman.org/jpa-utils](https://jwcarman.org/jpa-utils/) · API reference: [jwcarman.org/jpa-utils/api](https://jwcarman.org/jpa-utils/api/)**
 
 - **Stable paging.** Every sort ends with a unique tiebreaker, so a row never repeats or vanishes across pages.
 - **One object per listing.** A `Paginator` turns a `PageSpec` into a `Pageable`, and a `Page` back into a `PageDto`.
@@ -103,7 +103,7 @@ GET /api/people?query=smith&pageIndex=0&pageSize=20&sortBy=FIRST_NAME&sortDirect
 ```
 
 That request sorts by `first_name DESC, id DESC`; without `sortBy` it sorts by last name. The
-[Getting Started](https://jwcarman.github.io/jpa-utils/guides/getting-started/) guide walks through it in full.
+[Getting Started](https://jwcarman.org/jpa-utils/guides/getting-started/) guide walks through it in full.
 
 ## Using jpa-utils with coding agents
 
@@ -118,12 +118,12 @@ claude plugin install jpa-utils@jpa-utils
 
 On two tasks (a paged, sorted, searchable list; auditing with stale-version checks), Claude Haiku
 with the skill reached a passing build 36% cheaper and 30% faster than without it, with 20 of 20
-runs succeeding. See [Coding Agents](https://jwcarman.github.io/jpa-utils/guides/agents/).
+runs succeeding. See [Coding Agents](https://jwcarman.org/jpa-utils/guides/agents/).
 
 ## Upgrading from 0.0.x
 
 0.1.0 replaces `Pageables` and `Pages` with `Paginator` and moves to Java 25 / Spring Boot 4. See
-[Migrating to 0.1.0](https://jwcarman.github.io/jpa-utils/guides/migrating-to-0.1/).
+[Migrating to 0.1.0](https://jwcarman.org/jpa-utils/guides/migrating-to-0.1/).
 
 ## Tested databases
 
