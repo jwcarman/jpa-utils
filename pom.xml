@@ -68,7 +68,7 @@
         <sonatype.plugin.version>0.12.0</sonatype.plugin.version>
         <source.plugin.version>3.4.0</source.plugin.version>
         <surefire.plugin.version>3.6.1</surefire.plugin.version>
-        <pitest.plugin.version>1.30.2</pitest.plugin.version>
+        <pitest.plugin.version>1.31.0</pitest.plugin.version>
         <pitest-junit5.plugin.version>1.2.3</pitest-junit5.plugin.version>
         <!-- PIT's file history (incremental analysis) lives in this plugin, not in pitest itself. -->
         <pitest-history.plugin.version>0.0.1</pitest-history.plugin.version>
