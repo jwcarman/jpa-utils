@@ -60,14 +60,14 @@
         <compiler.plugin.version>3.16.0</compiler.plugin.version>
         <dependency.plugin.version>3.11.0</dependency.plugin.version>
         <enforcer.plugin.version>3.7.0</enforcer.plugin.version>
-        <failsafe.plugin.version>3.6.1</failsafe.plugin.version>
+        <failsafe.plugin.version>3.7.0</failsafe.plugin.version>
         <gpg.plugin.version>3.2.8</gpg.plugin.version>
         <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
         <javadoc.plugin.version>3.12.0</javadoc.plugin.version>
         <sonar.plugin.version>5.9.0.7382</sonar.plugin.version>
         <sonatype.plugin.version>0.12.0</sonatype.plugin.version>
         <source.plugin.version>3.4.0</source.plugin.version>
-        <surefire.plugin.version>3.6.1</surefire.plugin.version>
+        <surefire.plugin.version>3.7.0</surefire.plugin.version>
         <pitest.plugin.version>1.30.2</pitest.plugin.version>
         <pitest-junit5.plugin.version>1.2.3</pitest-junit5.plugin.version>
         <!-- PIT's file history (incremental analysis) lives in this plugin, not in pitest itself. -->
