@@ -49,7 +49,7 @@
         <mockito.version>5.24.0</mockito.version>
         <mysql-driver.version>26.10.0</mysql-driver.version>
         <oracle-driver.version>23.26.4.0.0</oracle-driver.version>
-        <postgresql-driver.version>42.7.14</postgresql-driver.version>
+        <postgresql-driver.version>42.7.15</postgresql-driver.version>
         <slf4j.version>2.0.20</slf4j.version>
         <spring.version>7.1.0</spring.version>
         <spring-boot.version>4.2.0</spring-boot.version>
