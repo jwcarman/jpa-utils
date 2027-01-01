@@ -1,1 +1,2 @@
+org.jwcarman.jpa.spring.data.JakartaDataAutoConfiguration
 org.jwcarman.jpa.spring.web.PagingWebAutoConfiguration
