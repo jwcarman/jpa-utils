@@ -27,11 +27,11 @@ public class CapturingStatementInspector implements StatementInspector {
 
   private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
 
-  static void clear() {
+  public static void clear() {
     STATEMENTS.clear();
   }
 
-  static List<String> statements() {
+  public static List<String> statements() {
     return List.copyOf(STATEMENTS);
   }
 

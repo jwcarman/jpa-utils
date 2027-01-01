@@ -20,7 +20,8 @@ import org.jwcarman.jpa.pagination.SortPropertyProvider;
 public enum TestPersonSort implements SortPropertyProvider {
   FIRST_NAME("firstName"),
   LAST_NAME("lastName"),
-  EMAIL("email");
+  EMAIL("email"),
+  MANAGER("manager.lastName");
 
   private final String sortProperty;
 

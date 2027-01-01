@@ -30,14 +30,18 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.jwcarman.jpa.pagination.PageDto;
 import org.jwcarman.jpa.pagination.PageSpec;
 import org.jwcarman.jpa.pagination.SortDirection;
+import org.jwcarman.jpa.spring.data.JakartaDataAutoConfiguration;
 import org.jwcarman.jpa.spring.page.Paginator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ContextConfiguration;
@@ -61,6 +65,9 @@ import org.springframework.test.context.ContextConfiguration;
     properties = {"spring.jpa.hibernate.ddl-auto=create-drop"})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ContextConfiguration(classes = {TestConfig.class})
+// @DataJpaTest leaves out components and other auto-configurations; an application gets both.
+@ImportAutoConfiguration(JakartaDataAutoConfiguration.class)
+@Import({TestPersonDataRepository_.class, JakartaDataSearch.class})
 public abstract class DatabaseIT {
 
   private static final Paginator PAGINATOR = Paginator.of(TestPerson.class, TestPersonSort.class);
@@ -68,6 +75,8 @@ public abstract class DatabaseIT {
   @Autowired protected TestPersonRepository personRepository;
 
   @Autowired private EntityManager entityManager;
+
+  @Autowired private JakartaDataSearch jakartaData;
 
   @BeforeEach
   void setUp() {
@@ -418,6 +427,99 @@ public abstract class DatabaseIT {
     @Test
     void matches_nothing_for_a_very_long_word() {
       assertThat(lastNamesFor("a".repeat(100_000))).isEmpty();
+    }
+  }
+
+  /** The Jakarta Data path must give the same answers as the Spring Data path. */
+  @Nested
+  @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+  class Jakarta_data {
+
+    @BeforeEach
+    void addRowsWithSqlCharactersAndFlush() {
+      personRepository.save(
+          new TestPerson("Back", "Slash", "back\\slash@example.com", "b\\x", "a\\b"));
+      TestPerson managed = new TestPerson("Pat", "Ohare", "o'hare@example.com", "o'x", "q'r");
+      managed.setManager(
+          personRepository.save(new TestPerson("Meg", "Manager", "meg@example.com")));
+      personRepository.save(managed);
+      // A stateless session doesn't flush the persistence context before it queries.
+      personRepository.flush();
+    }
+
+    private List<String> jakartaLastNamesFor(String term) {
+      return jakartaData
+          .search(
+              term,
+              new TestPageSpec(0, 100, "LAST_NAME", SortDirection.ASC),
+              TestPerson::getLastName)
+          .data();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "alice,                 Anderson",
+      "DIANA,                 Davis",
+      "test_user,             WithUnderscore",
+      "test%user,             WithPercent",
+      "anderson alice,        Anderson",
+      "test% example,         WithPercent",
+      "clev,                  Brown",
+      "bob oh,                Brown",
+      "back\\slash,           Slash",
+      "a\\b,                  Slash",
+      "o'h,                   Ohare"
+    })
+    void finds_the_expected_row(String term, String expectedLastName) {
+      assertThat(jakartaLastNamesFor(term)).containsExactly(expectedLastName);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(
+        strings = {
+          "",
+          "   ",
+          "e",
+          "ar",
+          "oh",
+          "o_",
+          "eveland",
+          "alice brown",
+          "\\",
+          "\\\\",
+          "' OR '1'='1",
+          "\\' OR 1=1 --",
+          "%' OR '1'='1",
+          "\\%",
+          "\\_",
+          "alice\u0000anderson",
+          "\uD800"
+        })
+    void finds_what_spring_data_finds(String term) {
+      assertThat(jakartaLastNamesFor(term)).containsExactlyInAnyOrderElementsOf(lastNamesFor(term));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "0, 5, FIRST_NAME, ASC",
+      "1, 5, LAST_NAME,  DESC",
+      "2, 5, FIRST_NAME, ASC",
+      "9, 5, LAST_NAME,  ASC",
+      "0, 50, MANAGER,   ASC",
+      "1, 4, MANAGER,    DESC",
+      "0, 5, ,",
+      "1, 4, ,           DESC",
+      ", , , "
+    })
+    void pages_like_spring_data(
+        Integer pageIndex, Integer pageSize, String sortBy, SortDirection direction) {
+      TestPageSpec spec = new TestPageSpec(pageIndex, pageSize, sortBy, direction);
+      PageDto<UUID> expected =
+          PAGINATOR.paginate(
+              spec, pageable -> personRepository.search("e", pageable), TestPerson::getId);
+
+      assertThat(jakartaData.search("e", spec, TestPerson::getId)).isEqualTo(expected);
     }
   }
 

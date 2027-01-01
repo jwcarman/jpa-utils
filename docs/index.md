@@ -117,12 +117,15 @@ don't each discover them in production.
 | `org.jwcarman.jpa.entity` | `BaseEntity`: UUID v7 id, version, proxy-safe identity |
 | `org.jwcarman.jpa.pagination` | Framework-free contracts: `PageSpec`, `PageDto`, `SortPropertyProvider`, `SortDirection` |
 | `org.jwcarman.jpa.search` | `@Searchable` and `Searchables`, the Criteria API predicate builder |
+| `org.jwcarman.jpa.data.page` | `Paginator`, between `PageSpec`/`PageDto` and Jakarta Data's `PageRequest`/`Order`/`Page` |
+| `org.jwcarman.jpa.data.search` | `SearchableRepository`, adds `search(term, pageRequest, order)` to a Jakarta Data repository |
 | `org.jwcarman.jpa.spring.page` | `Paginator`, between `PageSpec`/`PageDto` and Spring Data's `Pageable`/`Page` |
 | `org.jwcarman.jpa.spring.search` | `SearchableRepository`, a `JpaRepository` with `search(term, pageable)` |
 | `org.jwcarman.jpa.spring.audit` | `AuditableEntity`: created/modified date and user via Spring Data auditing |
 | `org.jwcarman.jpa.spring.web` | `PageParams`, a `PageSpec` that Spring MVC binds from query parameters |
 
 Spring is optional: the `entity`, `pagination` and `search` packages need only Jakarta Persistence.
+The `data` packages need Jakarta Data and Hibernate; see [Jakarta Data](guides/jakarta-data.md).
 
 ## Where next
 
