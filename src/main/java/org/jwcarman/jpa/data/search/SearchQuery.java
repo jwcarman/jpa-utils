@@ -24,8 +24,13 @@ import jakarta.data.page.impl.PageRecord;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.From;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.PluralJoin;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.PluralAttribute;
 import java.util.List;
 import org.hibernate.StatelessSession;
 import org.hibernate.query.criteria.HibernateCriteriaBuilder;
@@ -113,8 +118,8 @@ record SearchQuery<E>(StatelessSession session, Class<E> type, String searchTerm
     final Expression<?> key;
     try {
       key = sortKey(sort, root, builder);
-    } catch (IllegalArgumentException | IllegalStateException e) {
-      // Hibernate throws the first for a missing attribute, the second below a basic value.
+    } catch (IllegalArgumentException | PersistenceException e) {
+      // Hibernate throws the first for a missing attribute, the second for joining a basic value.
       throw new IllegalArgumentException(
           String.format(
               "can't sort by \"%s\", which is not a property of %s",
@@ -127,13 +132,33 @@ record SearchQuery<E>(StatelessSession session, Class<E> type, String searchTerm
   private static Expression<?> sortKey(
       Sort<?> sort, Root<?> root, HibernateCriteriaBuilder builder) {
     final List<String> segments = List.of(sort.property().split("\\.", -1));
-    Path<?> owner = root;
+    From<?, ?> owner = root;
     for (String segment : segments.subList(0, segments.size() - 1)) {
-      owner = owner.get(segment);
+      owner = leftJoin(owner, segment);
     }
     final Path<?> property = owner.get(segments.getLast());
+    if (property.getModel() instanceof PluralAttribute) {
+      throw new IllegalArgumentException("a collection has no order");
+    }
     return sort.ignoreCase() && property.getJavaType() == String.class
         ? builder.lower(owner.<String>get(segments.getLast()))
         : property;
+  }
+
+  /**
+   * Joins explicitly, because {@code get} would inner join an association and so drop the rows that
+   * don't have one.
+   */
+  private static From<?, ?> leftJoin(From<?, ?> owner, String attribute) {
+    for (Join<?, ?> join : owner.getJoins()) {
+      if (join.getAttribute().getName().equals(attribute)) {
+        return join;
+      }
+    }
+    final Join<?, ?> join = owner.join(attribute, JoinType.LEFT);
+    if (join instanceof PluralJoin) {
+      throw new IllegalArgumentException("a collection would repeat rows");
+    }
+    return join;
   }
 }

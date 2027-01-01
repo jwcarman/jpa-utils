@@ -15,8 +15,12 @@
  */
 package org.jwcarman.jpa.data.search;
 
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -39,10 +43,19 @@ public class Gadget extends BaseEntity {
 
   @Embedded private Dimensions size;
 
+  @ManyToOne private Maker maker;
+
+  @ElementCollection private Set<String> tags = new HashSet<>();
+
   public Gadget(String name, String brand, String code, int width) {
     this.name = name;
     this.brand = brand;
     this.code = code;
     this.size = new Dimensions(width);
+  }
+
+  public Gadget madeBy(Maker maker) {
+    this.maker = maker;
+    return this;
   }
 }

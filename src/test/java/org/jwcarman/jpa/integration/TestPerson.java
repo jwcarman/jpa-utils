@@ -16,6 +16,7 @@
 package org.jwcarman.jpa.integration;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -40,6 +41,8 @@ public class TestPerson extends BaseEntity {
 
   @Searchable(match = MatchMode.EXACT)
   private String state;
+
+  @ManyToOne private TestPerson manager;
 
   public TestPerson(String firstName, String lastName, String email) {
     this(firstName, lastName, email, null, null);

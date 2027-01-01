@@ -439,7 +439,10 @@ public abstract class DatabaseIT {
     void addRowsWithSqlCharactersAndFlush() {
       personRepository.save(
           new TestPerson("Back", "Slash", "back\\slash@example.com", "b\\x", "a\\b"));
-      personRepository.save(new TestPerson("Pat", "Ohare", "o'hare@example.com", "o'x", "q'r"));
+      TestPerson managed = new TestPerson("Pat", "Ohare", "o'hare@example.com", "o'x", "q'r");
+      managed.setManager(
+          personRepository.save(new TestPerson("Meg", "Manager", "meg@example.com")));
+      personRepository.save(managed);
       // A stateless session doesn't flush the persistence context before it queries.
       personRepository.flush();
     }
@@ -503,6 +506,8 @@ public abstract class DatabaseIT {
       "1, 5, LAST_NAME,  DESC",
       "2, 5, FIRST_NAME, ASC",
       "9, 5, LAST_NAME,  ASC",
+      "0, 50, MANAGER,   ASC",
+      "1, 4, MANAGER,    DESC",
       "0, 5, ,",
       "1, 4, ,           DESC",
       ", , , "

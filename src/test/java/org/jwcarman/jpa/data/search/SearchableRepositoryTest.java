@@ -300,8 +300,46 @@ class SearchableRepositoryTest {
           .containsPattern("order by \\w+\\.id");
     }
 
+    @Test
+    void keeps_rows_without_the_association_it_sorts_by() {
+      insertSprocketsFromTwoMakersAndNone();
+      Order<Gadget> order = Order.by(Sort.asc("maker.name"), Sort.asc("name"));
+
+      Page<Gadget> page = gadgets.search("sprocket", EVERYTHING, order);
+
+      assertThat(namesOf(page))
+          .containsExactlyInAnyOrder("Sprocket A", "Sprocket B", "Sprocket C")
+          .containsSubsequence("Sprocket B", "Sprocket A");
+      assertThat(page.totalElements()).isEqualTo(3);
+    }
+
+    @Test
+    void joins_an_association_once_for_several_sorts() {
+      insertSprocketsFromTwoMakersAndNone();
+      CapturingStatementInspector.clear();
+
+      gadgets.search(
+          "sprocket", EVERYTHING, Order.by(Sort.asc("maker.country"), Sort.asc("maker.name")));
+
+      assertThat(CapturingStatementInspector.statements())
+          .first()
+          .asString()
+          .containsOnlyOnce(" join ");
+    }
+
+    private void insertSprocketsFromTwoMakersAndNone() {
+      Maker zed = new Maker("Zed", "US");
+      Maker abe = new Maker("Abe", "US");
+      gadgets.session().insertMultiple(List.of(zed, abe));
+      gadgets.insertAll(
+          List.of(
+              new Gadget("Sprocket A", "Acme", "S1", 1).madeBy(zed),
+              new Gadget("Sprocket B", "Acme", "S2", 1).madeBy(abe),
+              new Gadget("Sprocket C", "Acme", "S3", 1)));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"nope", "size.nope", "nope.width", "name.nope"})
+    @ValueSource(strings = {"nope", "size.nope", "nope.width", "name.nope", "tags", "tags.nope"})
     void rejects_an_unknown_property(String property) {
       Order<Gadget> order = Order.by(Sort.asc(property));
 
