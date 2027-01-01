@@ -39,6 +39,8 @@
         <assertj.version>3.27.7</assertj.version>
         <h2.version>2.5.252</h2.version>
         <hibernate.version>7.4.17.Final</hibernate.version>
+        <jakarta.data.version>1.0.1</jakarta.data.version>
+        <jakarta.inject.version>2.0.1</jakarta.inject.version>
         <jakarta.persistence.version>3.2.0</jakarta.persistence.version>
         <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
         <java-uuid-generator.version>5.2.0</java-uuid-generator.version>
@@ -77,6 +79,8 @@
         <sonar.organization>jwcarman</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.projectKey>jwcarman_jpa-utils</sonar.projectKey>
+        <!-- The static metamodel hibernate-processor generates -->
+        <sonar.coverage.exclusions>**/*_.java,**/_*.java</sonar.coverage.exclusions>
 
         <!-- Formatting and license headers -->
         <spotless.version>3.10.2</spotless.version>
@@ -162,6 +166,12 @@
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
             <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.data</groupId>
+            <artifactId>jakarta.data-api</artifactId>
+            <version>${jakarta.data.version}</version>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.springframework.data</groupId>
@@ -256,6 +266,13 @@
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
             <version>${hibernate.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <!-- The Jakarta Data repositories hibernate-processor generates from the test sources import it -->
+            <groupId>jakarta.inject</groupId>
+            <artifactId>jakarta.inject-api</artifactId>
+            <version>${jakarta.inject.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -374,6 +391,13 @@
                             <artifactId>lombok</artifactId>
                             <version>${lombok.version}</version>
                         </path>
+                        <!-- Generates the static metamodel of BaseEntity and AuditableEntity, which the jar ships:
+                             an app that runs this processor gets metamodel classes that extend them. -->
+                        <path>
+                            <groupId>org.hibernate.orm</groupId>
+                            <artifactId>hibernate-processor</artifactId>
+                            <version>${hibernate.version}</version>
+                        </path>
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
@@ -395,6 +419,29 @@
                 <configuration>
                     <argLine>@{jacocoArgLine} -javaagent:"${org.mockito:mockito-core:jar}" -javaagent:"${net.bytebuddy:byte-buddy-agent:jar}" -Xshare:off</argLine>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <excludedGroups>no-jakarta-data</excludedGroups>
+                        </configuration>
+                    </execution>
+                    <!-- jakarta.data-api is optional: an app that only uses Spring Data must run without it. -->
+                    <execution>
+                        <id>no-jakarta-data</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <!-- Fixed here, not read from -Dtest: other tests can't load without jakarta.data-api. -->
+                            <test>NoJakartaDataTest</test>
+                            <groups>no-jakarta-data</groups>
+                            <classpathDependencyExcludes>
+                                <classpathDependencyExclude>jakarta.data:jakarta.data-api</classpathDependencyExclude>
+                            </classpathDependencyExcludes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
@@ -493,6 +540,11 @@ limitations under the License.]]></inlineHeader>
                         <configuration>
                             <!-- This writes the JaCoCo agent args into the property -->
                             <propertyName>jacocoArgLine</propertyName>
+                            <!-- The static metamodel hibernate-processor generates -->
+                            <excludes>
+                                <exclude>**/*_.class</exclude>
+                                <exclude>**/_*.class</exclude>
+                            </excludes>
                         </configuration>
                         <executions>
                             <execution>
@@ -550,6 +602,13 @@ limitations under the License.]]></inlineHeader>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-javadoc-plugin</artifactId>
                         <version>${javadoc.plugin.version}</version>
+                        <configuration>
+                            <!-- The static metamodel hibernate-processor generates -->
+                            <sourceFileExcludes>
+                                <sourceFileExclude>**/*_.java</sourceFileExclude>
+                                <sourceFileExclude>**/_*.java</sourceFileExclude>
+                            </sourceFileExcludes>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>attach-javadocs</id>
@@ -620,12 +679,19 @@ limitations under the License.]]></inlineHeader>
                             <targetClasses>
                                 <param>org.jwcarman.jpa.*</param>
                             </targetClasses>
+                            <!-- The static metamodel hibernate-processor generates -->
+                            <excludedClasses>
+                                <param>org.jwcarman.jpa.*_</param>
+                                <param>org.jwcarman.jpa.*._*</param>
+                            </excludedClasses>
                             <targetTests>
                                 <param>org.jwcarman.jpa.*</param>
                             </targetTests>
                             <!-- The Testcontainers suites would start databases for every mutant; the H2 tests cover the same code. -->
                             <excludedTestClasses>
                                 <param>org.jwcarman.jpa.integration.*</param>
+                                <!-- Needs the classpath of surefire's no-jakarta-data execution -->
+                                <param>org.jwcarman.jpa.metamodel.NoJakartaDataTest</param>
                             </excludedTestClasses>
                             <jvmArgs>
                                 <value>-javaagent:${org.mockito:mockito-core:jar}</value>
