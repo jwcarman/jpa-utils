@@ -81,6 +81,7 @@ nav:
       - Stable Paging: guides/stable-paging.md
       - Property Validation: guides/property-validation.md
       - Search: guides/search.md
+      - Jakarta Data: guides/jakarta-data.md
       - Web Layer: guides/web.md
       - Databases and Performance: guides/databases.md
       - Coding Agents: guides/agents.md
