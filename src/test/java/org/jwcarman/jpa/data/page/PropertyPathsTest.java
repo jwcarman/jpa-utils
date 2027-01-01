@@ -50,6 +50,11 @@ class PropertyPathsTest {
     }
 
     @Test
+    void a_one_letter_property_with_only_a_getter() {
+      assertThat(PropertyPaths.exists(Order.class, "x")).isTrue();
+    }
+
+    @Test
     void an_acronym_property_with_only_a_getter() {
       assertThat(PropertyPaths.exists(Order.class, "URL")).isTrue();
     }
@@ -142,6 +147,10 @@ class PropertyPathsTest {
     Map<String, String> labels;
 
     String getDisplayName() {
+      return number;
+    }
+
+    String getX() {
       return number;
     }
 
