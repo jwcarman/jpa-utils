@@ -1,0 +1,21 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/jwcarman/jpa-utils",
+  "public_key": "pk_teuqTJ1f9Z3tSlPtgF1K9",
+  "projectTitle": "jpa-utils (stable paging, UUID v7 entities and search for JPA)",
+  "description": "jpa-utils (org.jwcarman.jpa) is a Java 25 library for Jakarta Persistence 3.2 and Spring Data JPA (Spring Boot 4): a Paginator that ends every sort with a unique tiebreaker, so no row repeats or vanishes across pages, a BaseEntity with a UUID v7 id and optimistic locking, auditing columns, and word-by-word search over fields marked @Searchable.",
+  "folders": [
+    "docs"
+  ],
+  "excludeFolders": [
+    "docs/stylesheets",
+    "docs/superpowers"
+  ],
+  "rules": [
+    "Add org.jwcarman.jpa:jpa-utils. Packages under org.jwcarman.jpa: entity (BaseEntity), pagination (PageSpec, PageDto, SortPropertyProvider), search (Searchable), spring.page (Paginator), spring.web (PageParams), spring.search, spring.audit.",
+    "Extend BaseEntity (or AuditableEntity) without declaring your own @Id or @Version, and never override equals or hashCode. The id is a UUID v7 that exists as soon as the object is constructed.",
+    "Page through a Paginator kept in a static final field: Paginator.of(Entity.class, SortEnum.class), then paginate(spec, query, mapper). It adds the unique tiebreaker; do not build a PageRequest or Sort by hand.",
+    "sortBy is the constant name of an enum that implements SortPropertyProvider, case-sensitive, never a property path. Take a PageParams parameter in the controller, and pass it on as a PageSpec.",
+    "For search, mark String fields @Searchable and extend SearchableRepository<Entity, UUID>. Pageables and Pages are gone since 0.1.0. @Searchable(match = ...) and MatchMode are not in 0.2.0: check the changelog for the release that has them."
+  ]
+}
